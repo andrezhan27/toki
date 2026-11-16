@@ -9,6 +9,8 @@ const copy = {
     navMenu: "Menu",
     navInfo: "Informações",
     navReviews: "Avaliações",
+    navTakeaway: "Takeaway",
+    takeawayPageBody: "Conheça os pratos disponíveis para takeaway no TOKI Sushi.",
     navReserve: "Reservar mesa",
     pricing: "Preços",
     reserveTable: "Reservar mesa",
@@ -31,6 +33,7 @@ const copy = {
     menuBody:
       "Combinados para partilhar, lagostim, sashimi e sushi braseado. Descubra os sabores do TOKI, ao almoço ou ao jantar.",
     fullMenu: "Ver menu completo",
+    viewTakeawayMenu: "Ver menu takeaway",
     menuNote:
       "Uma seleção dos pratos do TOKI Sushi. Para consultar a carta completa e os alergénios, fale com a nossa equipa.",
     menuPageEyebrow: "TOKI Sushi · Leça da Palmeira",
@@ -74,6 +77,8 @@ const copy = {
     navMenu: "Menu",
     navInfo: "Information",
     navReviews: "Reviews",
+    navTakeaway: "Takeaway",
+    takeawayPageBody: "Explore the dishes available for takeaway at TOKI Sushi.",
     navReserve: "Book a table",
     pricing: "Prices",
     reserveTable: "Book a table",
@@ -96,6 +101,7 @@ const copy = {
     menuBody:
       "Sharing platters, langoustine, sashimi and seared sushi. Discover the flavours of TOKI over lunch or dinner.",
     fullMenu: "View the full menu",
+    viewTakeawayMenu: "View takeaway menu",
     menuNote:
       "A selection of dishes at TOKI Sushi. For the full menu and allergen information, please speak to our team.",
     menuPageEyebrow: "TOKI Sushi · Leça da Palmeira",

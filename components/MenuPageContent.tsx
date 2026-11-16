@@ -4,17 +4,20 @@ import { ArrowLeft, ArrowUpRight, ChevronDown } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { menuCategories, type MenuCategory, type MenuItem } from "@/lib/menu-data";
+import type { MenuCategory, MenuItem } from "@/lib/menu-data";
 import { restaurantInfo } from "@/lib/restaurant-info";
 import { useLanguage } from "./LanguageProvider";
 
-function DishCard({ item, category, eager = false }: {
+function DishCard({ item, category, eager, takeaway }: {
   item: MenuItem;
   category: MenuCategory;
-  eager?: boolean;
+  eager: boolean;
+  takeaway: boolean;
 }) {
   const { language } = useLanguage();
-  const name = language === "pt" ? item.namePt : item.nameEn;
+  const pt = language === "pt";
+  const name = pt ? item.namePt : item.nameEn;
+
   return (
     <article className="menu-dish-card">
       <Image
@@ -25,9 +28,9 @@ function DishCard({ item, category, eager = false }: {
         fetchPriority={eager ? "high" : "auto"}
         sizes="(max-width: 600px) calc(100vw - 40px), (max-width: 1023px) calc((100vw - 76px) / 2), (max-width: 1100px) calc((100vw - 316px) / 2), (max-width: 1279px) calc((100vw - 356px) / 2), (max-width: 1420px) calc((100vw - 376px) / 3), 348px"
       />
-      {item.isNew && <span className="menu-new-badge">{language === "pt" ? "Novo" : "New"}</span>}
+      {item.isNew && !takeaway && <span className="menu-new-badge">{pt ? "Novo" : "New"}</span>}
       <div className="menu-dish-caption">
-        <p>{language === "pt" ? category.pt : category.en}</p>
+        {!takeaway && <p>{pt ? category.pt : category.en}</p>}
         <h3>{name}</h3>
       </div>
     </article>
@@ -36,21 +39,32 @@ function DishCard({ item, category, eager = false }: {
 
 const categoryGroups = [
   { id: "starters", pt: "Para começar", en: "To start", categories: ["entradas-frias", "entradas-quentes", "fritos", "sopas"] },
-  { id: "sushi", pt: "Sushi & sashimi", en: "Sushi & sashimi", categories: ["combinados", "sashimi", "nigiri", "gunkan", "uramaki", "hosomaki", "temaki", "black-rice"] },
-  { id: "specialities", pt: "Especialidades", en: "Specialities", categories: ["tataki-e-carpaccio", "poke", "chapa-quente"] },
+  { id: "sushi", pt: "Sushi & sashimi", en: "Sushi & sashimi", categories: ["combinados", "sashimi", "nigiri", "gunkan", "uramaki", "hosomaki", "futomaki", "temaki", "black-rice"] },
+  { id: "specialities", pt: "Especialidades", en: "Specialities", categories: ["tataki-e-carpaccio", "tataki", "poke", "chapa-quente"] },
   { id: "kitchen", pt: "Da cozinha", en: "From the kitchen", categories: ["gambas", "frango", "vaca-e-porco", "massa", "arroz"] },
 ];
 const groupFor = (id: string) => categoryGroups.find((group) => group.categories.includes(id))?.id ?? "starters";
 
-export default function MenuPageContent() {
+export default function MenuPageContent({ categories, takeaway = false }: {
+  categories: MenuCategory[];
+  takeaway?: boolean;
+}) {
   const { language, t } = useLanguage();
-  const [selectedCategory, setSelectedCategory] = useState(menuCategories[0].id);
-  const [expandedGroup, setExpandedGroup] = useState("starters");
-  const activeCategory = useRef(menuCategories[0].id);
+  const firstCategory = categories[0].id;
+  const [selectedCategory, setSelectedCategory] = useState(firstCategory);
+  const [expandedGroup, setExpandedGroup] = useState(groupFor(firstCategory));
+  const activeCategory = useRef(firstCategory);
   const navigationTarget = useRef<string | null>(null);
+  const groups = categoryGroups
+    .map((group) => ({
+      ...group,
+      categories: categories.filter((category) => group.categories.includes(category.id)),
+    }))
+    .filter((group) => group.categories.length > 0)
+    .sort((a, b) => categories.indexOf(a.categories[0]) - categories.indexOf(b.categories[0]));
 
   useEffect(() => {
-    const sections = menuCategories.map((category) => document.getElementById(category.id)!);
+    const sections = categories.map((category) => document.getElementById(category.id)!);
     let frame = 0;
     let settled: ReturnType<typeof setTimeout>;
     const update = () => {
@@ -60,12 +74,12 @@ export default function MenuPageContent() {
       // Keep the chosen group steady while a smooth jump passes other sections.
       if (target && Math.abs(target.getBoundingClientRect().top - offset) > 45) return;
       navigationTarget.current = null;
-      let current = menuCategories[0].id;
+      let current = firstCategory;
       for (const section of sections) {
         if (section.getBoundingClientRect().top <= offset + 30) current = section.id;
       }
       if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 8) {
-        current = menuCategories.at(-1)!.id;
+        current = categories.at(-1)!.id;
       }
       if (current !== activeCategory.current) {
         activeCategory.current = current;
@@ -90,7 +104,7 @@ export default function MenuPageContent() {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("hashchange", onScroll);
     };
-  }, []);
+  }, [categories, firstCategory]);
 
   function jumpToCategory(id: string) {
     const section = document.getElementById(id);
@@ -108,23 +122,23 @@ export default function MenuPageContent() {
   const pt = language === "pt";
 
   return (
-    <section className="menu-page" aria-labelledby="menu-title">
+    <section className={takeaway ? "menu-page takeaway-page" : "menu-page"} aria-labelledby="menu-title">
       <div className="section-shell">
         <div className="menu-title-row">
-          <h1 id="menu-title">{t.menuPageTitle}</h1>
+          <h1 id="menu-title">{takeaway ? t.navTakeaway : t.menuPageTitle}</h1>
           <Link className="menu-home-link" href="/" aria-label={t.backHome}>
             <ArrowLeft size={16} aria-hidden="true" />
             <span className="menu-home-label">{t.backHome}</span>
             <span className="menu-home-label--mobile">{t.navHome}</span>
           </Link>
         </div>
-
+        {takeaway && <p className="takeaway-intro">{t.takeawayPageBody}</p>}
 
         <div className="menu-browser">
           <nav id="menu-categories" className="menu-category-nav" aria-label={pt ? "Categorias do menu" : "Menu categories"}>
             <div className="menu-sidebar">
               <p className="small-label">{pt ? "Explorar o menu" : "Explore the menu"}</p>
-              {categoryGroups.map((group) => (
+              {groups.map((group) => (
                 <div className="menu-category-group" key={group.id}>
                   <button
                     type="button"
@@ -143,8 +157,8 @@ export default function MenuPageContent() {
                     inert={expandedGroup !== group.id}
                   >
                     <ul className="menu-category-links">
-                      {group.categories.map((id) => {
-                        const category = menuCategories.find((item) => item.id === id)!;
+                      {group.categories.map((category) => {
+                        const { id } = category;
                         return (
                           <li key={id}>
                             <a
@@ -170,12 +184,11 @@ export default function MenuPageContent() {
               <label htmlFor="menu-category-select">{pt ? "Explorar o menu" : "Explore the menu"}</label>
               <div className="menu-category-select-wrap">
                 <select id="menu-category-select" value={selectedCategory} onChange={(event) => jumpToCategory(event.target.value)}>
-                  {categoryGroups.map((group) => (
+                  {groups.map((group) => (
                     <optgroup key={group.id} label={pt ? group.pt : group.en}>
-                      {group.categories.map((id) => {
-                        const category = menuCategories.find((item) => item.id === id)!;
-                        return <option key={id} value={id}>{pt ? category.pt : category.en}</option>;
-                      })}
+                      {group.categories.map((category) => (
+                        <option key={category.id} value={category.id}>{pt ? category.pt : category.en}</option>
+                      ))}
                     </optgroup>
                   ))}
                 </select>
@@ -184,30 +197,43 @@ export default function MenuPageContent() {
             </div>
           </nav>
 
-        <div id="menu-completo" className="menu-complete">
-          {menuCategories.map((category, index) => (
-            <section className="menu-category-section" id={category.id} key={category.id} aria-labelledby={`${category.id}-title`}>
-              <div className="menu-category-heading">
-                <div>
-                  <p className="eyebrow">{String(index + 1).padStart(2, "0")} <span aria-hidden="true">/</span> {pt ? "Menu TOKI" : "TOKI menu"}</p>
-                  <h2 id={`${category.id}-title`}>{pt ? category.pt : category.en}</h2>
-                  <p className="menu-category-description">{pt ? category.descriptionPt : category.descriptionEn}</p>
+          <div id="menu-completo" className="menu-complete">
+            {categories.map((category, index) => (
+              <section className="menu-category-section" id={category.id} key={category.id} aria-labelledby={`${category.id}-title`}>
+                <div className="menu-category-heading">
+                  <div>
+                    {!takeaway && (
+                      <p className="eyebrow">{String(index + 1).padStart(2, "0")} <span aria-hidden="true">/</span> {pt ? "Menu TOKI" : "TOKI menu"}</p>
+                    )}
+                    <h2 id={`${category.id}-title`}>{pt ? category.pt : category.en}</h2>
+                    {(pt ? category.descriptionPt : category.descriptionEn) && (
+                      <p className="menu-category-description">{pt ? category.descriptionPt : category.descriptionEn}</p>
+                    )}
+                  </div>
                 </div>
+                <div className="menu-dish-grid">
+                  {category.items.map((item, itemIndex) => (
+                    <DishCard
+                      key={item.id}
+                      category={category}
+                      item={item}
+                      eager={index === 0 && itemIndex === 0}
+                      takeaway={takeaway}
+                    />
+                  ))}
+                </div>
+              </section>
+            ))}
+          </div>
+        </div>
 
-              </div>
-              <div className="menu-dish-grid">
-                {category.items.map((item, itemIndex) => <DishCard key={item.id} category={category} item={item} eager={index === 0 && itemIndex === 0} />)}
-              </div>
-            </section>
-          ))}
-        </div>
-        </div>
-
-        <div className="menu-page-cta">
-          <p>{pt ? "Para informações sobre alergénios e disponibilidade dos pratos, fale com a nossa equipa." : "For allergen information and dish availability, please speak to our team."}</p>
-          <Link className="button button--dark" href="/reservation">{t.reserveTable} <ArrowUpRight size={17} /></Link>
-          <a className="text-link" href={restaurantInfo.phoneHref}>{t.contact} <ArrowUpRight size={15} /></a>
-        </div>
+        {!takeaway && (
+          <div className="menu-page-cta">
+            <p>{pt ? "Para informações sobre alergénios e disponibilidade dos pratos, fale com a nossa equipa." : "For allergen information and dish availability, please speak to our team."}</p>
+            <Link className="button button--dark" href="/reservation">{t.reserveTable} <ArrowUpRight size={17} /></Link>
+            <a className="text-link" href={restaurantInfo.phoneHref}>{t.contact} <ArrowUpRight size={15} /></a>
+          </div>
+        )}
       </div>
     </section>
   );

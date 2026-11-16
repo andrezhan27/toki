@@ -26,7 +26,7 @@ export default function Navbar() {
       return;
     }
 
-    const sections = ["top", "space", "menu", "info", "reviews"];
+    const sections = ["top", "space", "menu", "info"];
     const onScroll = () => {
       const marker = window.scrollY + window.innerHeight * 0.38;
       let current = "top";
@@ -55,8 +55,10 @@ export default function Navbar() {
     };
   }, [open]);
 
-  const visibleSection =
-    pathname === "/menu" ? "menu-page" : pathname === "/" ? activeSection : "";
+  const isTakeaway = pathname === "/takeaway";
+  const visibleSection = isTakeaway
+    ? "takeaway"
+    : pathname === "/menu" ? "menu-page" : pathname === "/" ? activeSection : "";
   const returnHome = () =>
     window.scrollTo({ top: 0, left: 0, behavior: "auto" });
 
@@ -65,7 +67,7 @@ export default function Navbar() {
     [pathname === "/" ? "#space" : "/#space", t.navSpace, "space"],
     ["/menu", t.navMenu, pathname === "/menu" ? "menu-page" : "menu"],
     [pathname === "/" ? "#info" : "/#info", t.navInfo, "info"],
-    [pathname === "/" ? "#reviews" : "/#reviews", t.navReviews, "reviews"],
+    ["/takeaway", t.navTakeaway, "takeaway"],
   ];
 
   return (
@@ -103,7 +105,7 @@ export default function Navbar() {
             href={href}
             onClick={section === "top" ? returnHome : undefined}
             className={visibleSection === section ? "active" : ""}
-            aria-current={visibleSection === section ? "location" : undefined}
+            aria-current={visibleSection === section ? (isTakeaway ? "page" : "location") : undefined}
           >
             {label}
           </Link>
@@ -172,6 +174,7 @@ export default function Navbar() {
                 key={href}
                 href={href}
                 className={visibleSection === section ? "active" : ""}
+                aria-current={visibleSection === section ? (isTakeaway ? "page" : "location") : undefined}
                 onClick={() => {
                   setOpen(false);
                   if (section === "top") returnHome();
@@ -190,7 +193,7 @@ export default function Navbar() {
             </Link>
           </nav>
     </header>
-    {pathname !== "/reservation" && !open && (
+    {pathname !== "/reservation" && !isTakeaway && !open && (
       <Link className="floating-reserve" href="/reservation">{t.reserveTable}</Link>
     )}
     </>

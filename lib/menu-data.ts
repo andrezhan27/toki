@@ -1,6 +1,13 @@
 // Menu photographs supplied in MENU TOKI. Categories follow the dining sequence.
 export type MenuItem = { id: string; namePt: string; nameEn: string; src: string; isNew?: boolean };
-export type MenuCategory = { id: string; pt: string; en: string; descriptionPt: string; descriptionEn: string; items: MenuItem[] };
+export type MenuCategory = {
+  id: string;
+  pt: string;
+  en: string;
+  descriptionPt?: string;
+  descriptionEn?: string;
+  items: MenuItem[];
+};
 
 export const menuCategories: MenuCategory[] = [
   {

@@ -14,6 +14,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       ].map((path) => absoluteUrl(path)!),
     },
     { url: absoluteUrl("/menu")!, images: foodPhotos.map((photo) => absoluteUrl(photo.src)!) },
+    { url: absoluteUrl("/takeaway")! },
     { url: absoluteUrl("/reservation")! },
   ];
 }

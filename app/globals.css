@@ -370,7 +370,7 @@ em {
 .menu-section { background: var(--cream); padding: 100px 0 80px; }
 .menu-heading { display: grid; grid-template-columns: 1.3fr 0.7fr; align-items: center; gap: 70px; margin-bottom: 55px; }
 
-.menu-links { display: flex; gap: 28px; flex-wrap: wrap; margin-top: 25px; }
+.menu-links { display: flex; align-items: center; gap: 16px 28px; flex-wrap: wrap; margin-top: 25px; }
 /* Pointer dragging shares the same position as the continuous sliding loop. */
 .menu-slider {
   overflow: hidden;
@@ -511,6 +511,8 @@ em {
   font-size: clamp(5rem, 9.2vw, 9rem);
   letter-spacing: -0.055em;
 }
+.takeaway-page .menu-title-row { margin-bottom: 12px; }
+.takeaway-intro { margin-bottom: 34px; color: var(--muted); font-size: 15px; }
 .menu-home-link {
   display: inline-flex;
   align-items: center;
@@ -741,6 +743,8 @@ em {
 
   .menu-title-row { margin-bottom: 24px; gap: 15px; align-items: center; }
   .menu-title-row h1 { font-size: clamp(4.5rem, 15vw, 7rem); }
+  .takeaway-page .menu-title-row h1 { font-size: clamp(2.9rem, 12vw, 7rem); }
+  .takeaway-intro { margin-bottom: 24px; }
   .menu-home-link { padding: 6px 0 6px 10px; border: 0; font-size: 12px; gap: 7px; }
   .menu-home-link:hover { background: transparent; text-decoration: underline; text-underline-offset: 4px; }
   .menu-home-label { display: none; }

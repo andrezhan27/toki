@@ -1,4 +1,5 @@
 import { pageMetadata } from "@/lib/seo";
+import { menuCategories } from "@/lib/menu-data";
 import Footer from "@/components/Footer";
 import MenuPageContent from "@/components/MenuPageContent";
 import Navbar from "@/components/Navbar";
@@ -12,7 +13,7 @@ export default function MenuPage() {
     <>
       <Navbar />
       <main id="main-content">
-        <MenuPageContent />
+        <MenuPageContent categories={menuCategories} />
       </main>
       <Footer />
     </>
