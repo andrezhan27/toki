@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
-import { readFile, access } from "node:fs/promises";
+import { execFileSync } from "node:child_process";
+import { access, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
 import test from "node:test";
+import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 import ts from "typescript";
 import { filesIn, referencedImages } from "../scripts/image-assets.mjs";
@@ -43,6 +47,33 @@ test("the loader selects a sufficient width and caps requests at the source size
     }
   }
   assert.throws(() => loader({ src: "/missing.webp", width: 640 }), /Image not prepared/);
+});
+
+test("preparation restores responsive files from the build cache on a fresh checkout", async (t) => {
+  const root = await mkdtemp(path.join(tmpdir(), "toki-images-"));
+  t.after(() => rm(root, { force: true, recursive: true }));
+  const src = "/images/photo.webp";
+  await Promise.all(["app", "components", "lib", "public/images"].map((dir) =>
+    mkdir(path.join(root, dir), { recursive: true }),
+  ));
+  await writeFile(path.join(root, "app/page.tsx"), `const photo = "${src}";`);
+  await sharp({ create: { width: 32, height: 32, channels: 3, background: "red" } })
+    .webp().toFile(path.join(root, `public${src}`));
+
+  const script = fileURLToPath(new URL("../scripts/prepare-images.mjs", import.meta.url));
+  const prepare = () => execFileSync(process.execPath, [script], { cwd: root, encoding: "utf8" });
+  const manifestPath = path.join(root, "lib/image-manifest.json");
+  const output = path.join(root, "public/optimized");
+  assert.match(prepare(), /\(1 generated\)/);
+  const firstManifest = await readFile(manifestPath, "utf8");
+  const { id } = JSON.parse(firstManifest)[src];
+  const variant = path.join(output, `${id}-32.webp`);
+  const firstVariant = await readFile(variant);
+
+  await Promise.all([rm(output, { recursive: true }), rm(manifestPath)]);
+  assert.match(prepare(), /\(0 generated\)/);
+  assert.equal(await readFile(manifestPath, "utf8"), firstManifest);
+  assert.deepEqual(await readFile(variant), firstVariant);
 });
 
 test("public source folders contain no unused photos or original duplicates", async () => {

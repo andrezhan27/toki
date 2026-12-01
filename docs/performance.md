@@ -12,7 +12,10 @@ browser requests the generated URLs.
 header. There is no image resizing or AVIF encoding on a visitor's first request.
 Changing source bytes creates a new URL, so replacements do not reuse stale CDN
 images. Generated files and `lib/image-manifest.json` are ignored by Git and
-recreated during the build. Generation is incremental and removes obsolete variants.
+prepared during the build. Vercel restores `.next/cache`, so image preparation
+copies existing variants from `.next/cache/toki-images` into `public/optimized`
+and only encodes missing variants. Preparation removes obsolete variants from
+both directories. A build with an empty cache encodes every variant.
 
 After adding a new image reference while a dev server is already running, run
 `npm run images:prepare`. Any changes to the encoding recipe should also change
