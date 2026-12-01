@@ -5,8 +5,8 @@ import { useLanguage } from "./LanguageProvider";
 import SectionHeading from "./SectionHeading";
 
 const priceGroups = [
-  { pt: "Almoço", en: "Lunch", rates: [18.9, 19.9] },
-  { pt: "Jantar", en: "Dinner", rates: [21.9, 22.9] },
+  { pt: "Almoço", en: "Lunch", rates: [18.9, 20.9] },
+  { pt: "Jantar", en: "Dinner", rates: [21.9, 23.9] },
 ];
 
 export default function PricingSection() {
