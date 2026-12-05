@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Analytics } from "@vercel/analytics/next";
 import { LanguageProvider } from "@/components/LanguageProvider";
+import NewYearPromotion from "@/components/NewYearPromotion";
 import RestaurantStructuredData from "@/components/RestaurantStructuredData";
 import { isIndexable, siteUrl } from "@/lib/seo";
 import "./globals.css";
@@ -32,7 +33,10 @@ export default function RootLayout({
           Saltar para o conteúdo / Skip to content
         </a>
         <RestaurantStructuredData />
-        <LanguageProvider>{children}</LanguageProvider>
+        <LanguageProvider>
+          <NewYearPromotion />
+          {children}
+        </LanguageProvider>
         <Analytics />
       </body>
     </html>
