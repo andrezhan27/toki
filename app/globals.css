@@ -272,8 +272,20 @@ em {
   font-weight: 600;
 }
 .new-year-tabs button:focus-visible { outline-offset: -3px; }
-.new-year-panel { aspect-ratio: 3/4; border-radius: 8px; overflow: hidden; background: #211911; }
+.new-year-panel { position: relative; aspect-ratio: 3/4; border-radius: 8px; overflow: hidden; background: #211911; }
+.new-year-panel picture { display: block; }
 .new-year-panel img { width: 100%; height: auto; }
+.new-year-poster-pending { visibility: hidden; }
+.new-year-poster-copy {
+  position: absolute;
+  inset: 0;
+  align-content: center;
+  padding: clamp(8px, 3dvh, 24px);
+  color: var(--paper);
+  font-size: clamp(10px, 2.4dvh, 15px);
+  line-height: 1.4;
+  text-align: center;
+}
 .new-year-reserve { width: 100%; min-height: 46px; margin-top: 12px; padding-block: 10px; }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -312,6 +324,7 @@ em {
   .new-year-dialog[open] { display: flex; flex-direction: column; }
   .new-year-dialog > :not(.new-year-panel) { flex-shrink: 0; }
   .new-year-panel { min-height: 0; }
+  .new-year-panel picture { height: 100%; }
   .new-year-panel img { height: 100%; object-fit: contain; }
 
   @media (max-height: 500px) {

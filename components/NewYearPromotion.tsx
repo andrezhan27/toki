@@ -1,10 +1,11 @@
 "use client";
 
 import { ArrowRight, X } from "lucide-react";
-import Image from "next/image";
+import { getImageProps } from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { KeyboardEvent, MouseEvent } from "react";
+import imageLoader from "@/lib/image-loader";
 import { useLanguage } from "./LanguageProvider";
 
 const campaignEnd = Date.parse("2027-01-01T01:00:00+00:00"); // Europe/Lisbon in January
@@ -74,6 +75,47 @@ function hitBackdrop(event: MouseEvent<HTMLDialogElement>) {
   return event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom;
 }
 
+function PromotionPoster({ src, description, selected, onSettled }: {
+  src: string;
+  description: string;
+  selected: boolean;
+  onSettled?: () => void;
+}) {
+  const [ready, setReady] = useState(false);
+  const sizes = "(max-width: 550px) calc(100vw - 50px), 510px";
+  // Keep the phone artwork close to 2x its display width, even on 3x screens.
+  const phoneSources = [384, 640].map((width) => `${imageLoader({ src, width })} ${width}w`).join(", ");
+  const { props } = getImageProps({
+    src,
+    alt: description,
+    width: 1080,
+    height: 1440,
+    sizes,
+    loading: "eager",
+    fetchPriority: selected ? "auto" : "low",
+  });
+
+  return (
+    <>
+      {!ready && <p className="new-year-poster-copy">{description}</p>}
+      <picture>
+        <source media="(max-width: 550px)" sizes={sizes} srcSet={phoneSources} />
+        <img
+          {...props}
+          alt={description}
+          className={ready ? undefined : "new-year-poster-pending"}
+          onLoad={async ({ currentTarget: image }) => {
+            onSettled?.();
+            await image.decode().catch(() => undefined);
+            setReady(image.naturalWidth > 0);
+          }}
+          onError={onSettled}
+        />
+      </picture>
+    </>
+  );
+}
+
 export default function NewYearPromotion() {
   const { language, t } = useLanguage();
   const text = copy[language];
@@ -83,14 +125,15 @@ export default function NewYearPromotion() {
   const shownThisVisit = useRef(false);
   const pressedBackdrop = useRef(false);
   const [selected, setSelected] = useState(0);
-  const [open, setOpen] = useState(false);
+  const [prepareCover, setPrepareCover] = useState(false);
+  const [prepareAll, setPrepareAll] = useState(false);
 
   const openPromotion = useCallback(() => {
     const dialog = dialogRef.current;
     if (!dialog || dialog.open || !campaignIsActive()) return;
     setSelected(0);
+    setPrepareCover(true);
     dialog.showModal();
-    setOpen(true);
     shownThisVisit.current = true;
     try {
       sessionStorage.setItem(visitKey, "1");
@@ -127,11 +170,20 @@ export default function NewYearPromotion() {
     }
     if (shownThisVisit.current) return;
 
+    const warmCover = window.requestAnimationFrame(() => setPrepareCover(true));
     const timer = window.setTimeout(() => {
       if (!shownThisVisit.current) openPromotion();
     }, Math.max(0, 1000 - performance.now()));
-    return () => window.clearTimeout(timer);
+    return () => {
+      window.cancelAnimationFrame(warmCover);
+      window.clearTimeout(timer);
+    };
   }, [active, openPromotion]);
+
+  function selectPoster(index: number) {
+    setSelected(index);
+    if (index !== 0) setPrepareAll(true);
+  }
 
   function handleTabKey(event: KeyboardEvent<HTMLButtonElement>, index: number) {
     const count = posters.length;
@@ -144,7 +196,7 @@ export default function NewYearPromotion() {
       default: return;
     }
     event.preventDefault();
-    setSelected(next);
+    selectPoster(next);
     tabRefs.current[next]?.focus();
   }
 
@@ -180,7 +232,6 @@ export default function NewYearPromotion() {
           event.preventDefault();
           closePromotion();
         }}
-        onClose={() => setOpen(dialogRef.current?.open ?? false)}
       >
         <div className="new-year-heading">
           <h2 id="new-year-title">{text.title}</h2>
@@ -200,7 +251,7 @@ export default function NewYearPromotion() {
               aria-selected={selected === index}
               aria-controls={`new-year-panel-${index}`}
               tabIndex={selected === index ? 0 : -1}
-              onClick={() => setSelected(index)}
+              onClick={() => selectPoster(index)}
               onKeyDown={(event) => handleTabKey(event, index)}
             >
               {label}
@@ -218,14 +269,12 @@ export default function NewYearPromotion() {
             hidden={selected !== index}
             tabIndex={0}
           >
-            {open && selected === index && (
-              <Image
+            {prepareCover && (index === 0 || prepareAll) && (
+              <PromotionPoster
                 src={src}
-                alt={text.descriptions[index]}
-                width={1080}
-                height={1440}
-                sizes="(max-width: 550px) calc(100vw - 56px), 510px"
-                loading="eager"
+                description={text.descriptions[index]}
+                selected={selected === index}
+                onSettled={index === 0 ? () => setPrepareAll(true) : undefined}
               />
             )}
           </div>
